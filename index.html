@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinDic - Kaomoji, Emoticon & Tone Tags Dictionary</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+    body {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .font-mono-emoticon {
+      font-family: 'Space Mono', monospace;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"></div>
+  <div id="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // DEFAULT DATASET: ALL 95 EMOTICONS & KAOMOJIS
+    // =========================================================================
+    const DEFAULT_EMOTICONS = [
+      // Standard Smiles :)
+      { id: '1', emoji: ':)', sound: 'haha', meanings: ['trying to be (or fake) positive', 'being evil', 'no comment'], mood: 'neutral (with care or not)', category: 'Smiles', status: 'active' },
+      { id: '2', emoji: '>:)', sound: 'hehe ! ~', meanings: ["I'm so silly and ewil", 'confident'], mood: 'neutral-good/good', category: 'Smiles', status: 'active' },
+      { id: '3', emoji: '<:)', sound: 'h-hi...!', meanings: ['intimidated (slightly)', 'gentle (hehe...~)'], mood: 'good', category: 'Smiles', status: 'active' },
+      { id: '4', emoji: ';)', sound: '*wink*', meanings: ['winking', 'good/mature vibe', 'advice like "all good"', 'I got you'], mood: 'neutral (with care or slightly not)', category: 'Smiles', status: 'active' },
+      { id: '5', emoji: '>;)', sound: '*wink evily*', meanings: ["you're so silly", 'ofc !', 'confident', 'ewil'], mood: 'neutral-good/good', category: 'Smiles', status: 'active' },
+      { id: '6', emoji: '<;)', sound: '*small wink*', meanings: ['caring', 'this thing was [something] but now all good', 'trust you'], mood: 'neutral/neutral-good', category: 'Smiles', status: 'active' },
+
+      // Aren't used anymore :]
+      { id: '7', emoji: ':]', sound: 'hmm', meanings: ['silly', 'no emotion'], mood: 'neutral-good', category: "Aren't Used Anymore", status: 'unused' },
+      { id: '8', emoji: '>:]', sound: 'nyeheh ~', meanings: ['ewil'], mood: 'neutral-good/good', category: "Aren't Used Anymore", status: 'unused' },
+      { id: '9', emoji: '<:]', sound: 'nyehehe...', meanings: ['help (silly)', "you're so silly/lovely", 'caring', 'parent gaze/proud tears'], mood: 'neutral-good/good', category: "Aren't Used Anymore", status: 'unused' },
+      { id: '10', emoji: ';]', sound: '*wink heh*', meanings: ["you know what you're doing", 'good job', 'chill'], mood: 'neutral-good', category: "Aren't Used Anymore", status: 'unused' },
+      { id: '11', emoji: '>;]', sound: '*hard wink*', meanings: ['WOAH !', "that's amazing - continue"], mood: 'neutral-good/good', category: "Aren't Used Anymore", status: 'unused' },
+      { id: '12', emoji: '<;]', sound: '*low wink*', meanings: ['not bad', 'moved by the action/words'], mood: 'neutral-good', category: "Aren't Used Anymore", status: 'unused' },
+
+      // Cat / Cute :3
+      { id: '13', emoji: ':3', sound: 'heh ~', meanings: ['trying to not offend/bless the other person', 'silly', 'casual (might be offended slightly but will pass)'], mood: 'neutral (with care)', category: 'Cat / Cute', status: 'active' },
+      { id: '14', emoji: '>:3', sound: 'HEHE ! ~', meanings: ['very silly and ewil', 'confident', 'happy', 'excited', 'understood ?'], mood: 'good', category: 'Cat / Cute', status: 'active' },
+      { id: '15', emoji: '<:3', sound: 'Ya, hehe...~', meanings: ['no offense', 'silly', 'submissive (slightly or more)'], mood: 'neutral-good/good', category: 'Cat / Cute', status: 'active' },
+      { id: '16', emoji: ';3', sound: '*wink nya*', meanings: ['advice', 'no worries', 'lower the tense mood', 'chill'], mood: 'neutral (with care)/neutral-good', category: 'Cat / Cute', status: 'active' },
+      { id: '17', emoji: '>;3', sound: '*ewil wink nya*', meanings: ['proud', 'good !!', 'silly', "it's really okay", 'NYA'], mood: 'neutral-good/good', category: 'Cat / Cute', status: 'active' },
+      { id: '18', emoji: '<;3', sound: '*fragile wink nya*', meanings: ['fragile', 'chill', 'slightly silly', 'gentle', 'no worries', 'trust you'], mood: 'neutral-good', category: 'Cat / Cute', status: 'active' },
+
+      // Big Smiles :D
+      { id: '19', emoji: ':D', sound: 'wuaah', meanings: ['relaxing the mood', 'silly', 'smile', 'not bad', 'yay', 'fact', 'chill'], mood: 'neutral (with care or slightly)/neutral-good', category: 'Big Smiles', status: 'active' },
+      { id: '20', emoji: '>:D', sound: 'hihi !! ~', meanings: ['confident', 'silly', 'happy', 'muahaha !', 'oh ?!'], mood: 'neutral-good/good', category: 'Big Smiles', status: 'active' },
+      { id: '21', emoji: '<:D', sound: 'ohh !', meanings: ['not bad', "that's amazing", 'slightly intimidated', 'chill', 'smile'], mood: 'neutral-good', category: 'Big Smiles', status: 'active' },
+      { id: '22', emoji: ';D', sound: '*smile wink*', meanings: ['hehe', 'silly', 'advice', 'indicating something'], mood: 'neutral (with care)/neutral-good', category: 'Big Smiles', status: 'active' },
+      { id: '23', emoji: '>;D', sound: '*evil smile wink*', meanings: ['confident', 'proud', 'grateful', 'happy', 'huhu ~'], mood: 'neutral-good/good', category: 'Big Smiles', status: 'active' },
+      { id: '24', emoji: '<;D', sound: 'febrile smile wink', meanings: ['y-yes...! [name]', 'chill', 'okay', 'h-hehe...', 'submissive'], mood: 'neutral-good', category: 'Big Smiles', status: 'active' },
+
+      // Bleps & Tongue :d
+      { id: '25', emoji: ':d', sound: 'blep', meanings: ['okay-ish', 'smoll silly/bit serious', 'hmph...', "you're beyond repair"], mood: 'neutral-bad/neutral (with care or not)', category: 'Bleps & Tongue', status: 'active' },
+      { id: '26', emoji: '>:d', sound: 'BLEHH !', meanings: ['silly ewil', 'acting mad or dumb', 'NYEH ! (ewil cat)'], mood: 'neutral-good/good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '27', emoji: '<:d', sound: 'Mhmngh...', meanings: ['silly help', 'worried', 'trust you'], mood: 'neutral-good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '28', emoji: ';d', sound: '*wink* blep', meanings: ['silly-ish (bit serious/not joking)', 'alright', 'okay/sure'], mood: 'neutral (with care or not)', category: 'Bleps & Tongue', status: 'active' },
+      { id: '29', emoji: '>;d', sound: 'HMPH BLEHHHH !', meanings: ['acting mad', 'tsundere', 'silly'], mood: 'neutral-good/good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '30', emoji: '<;d', sound: '*wink* y-yes...!', meanings: ['obedient', 'submissive', 'silly-ish'], mood: 'neutral-good', category: 'Bleps & Tongue', status: 'active' },
+
+      // Shock & Dismay D:
+      { id: '31', emoji: 'D:', sound: 'whaaa ?', meanings: ['surprised', 'unbelievable'], mood: 'neutral/neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '32', emoji: 'D:<', sound: 'HEYY !!', meanings: ['excuse me ??', 'wronged', 'feel attacked (joke)', 'silly-ish'], mood: 'neutral-good/good', category: 'Pout & Mad', status: 'active' },
+      { id: '33', emoji: 'D:>', sound: 'Ehhh-', meanings: ['worried', "you're sure ?", 'disapproved slightly'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '34', emoji: 'D;', sound: 'ouch-', meanings: ['no way', "that's not the way", 'ehhh...', 'surprised', 'sad-ish'], mood: 'neutral-bad/neutral', category: 'Surprise & Shock', status: 'active' },
+      { id: '35', emoji: 'D;<', sound: 'NO !/HEY !', meanings: ["you're being MEAN", 'HELL NAH', 'offended (/hj)', 'confident', 'frown'], mood: 'neutral', category: 'Pout & Mad', status: 'active' },
+      { id: '36', emoji: 'D;>', sound: 'really...', meanings: ['hurt', 'gentle', 'worried', 'care'], mood: 'neutral', category: 'Pout & Mad', status: 'active' },
+
+      // Wide Grins C: & c:
+      { id: '37', emoji: 'C:', sound: 'hihi', meanings: ['smile', 'hmph ~', 'oki', 'thinking/planning something evil'], mood: 'neutral/neutral-good', category: 'Wide Grins', status: 'active' },
+      { id: '38', emoji: 'C:<', sound: 'HMPH ! ~', meanings: ['ewil silly', 'good', 'smile', 'goofy'], mood: 'neutral-good/good', category: 'Evil & Silly', status: 'active' },
+      { id: '39', emoji: 'C:>', sound: 'Teehee', meanings: ['silly', 'oki doki', 'submissive'], mood: 'neutral-good/good', category: 'Wide Grins', status: 'active' },
+      { id: '40', emoji: 'C;', sound: '*wink* smile', meanings: ['sunshine', 'smile', 'happy', 'silly', 'you got this ~'], mood: 'neutral-good/good', category: 'Wide Grins', status: 'active' },
+      { id: '41', emoji: 'C;<', sound: 'ewil *wink*', meanings: ["I'm the silliest !!", 'silly and ewil', 'proud', 'confident'], mood: 'neutral-good/good', category: 'Evil & Silly', status: 'active' },
+      { id: '42', emoji: 'C;>', sound: '*wink* hi...! smile', meanings: ['smile', 'silly', 'slightly submissive', 'caring'], mood: 'neutral-good/good', category: 'Wide Grins', status: 'active' },
+
+      { id: '43', emoji: 'c:', sound: 'heh', meanings: ['trying to act happy/indicating something', 'silly', 'haha...', 'okay', 'hum...'], mood: 'neutral (with care or not)', category: 'Wide Grins', status: 'active' },
+      { id: '44', emoji: 'c:<', sound: 'nyeheh', meanings: ['silly and ewil', 'smile', "you're mine", 'smoll', 'acting dom'], mood: 'neutral-good/good', category: 'Evil & Silly', status: 'active' },
+      { id: '45', emoji: 'c:>', sound: 'ooooh', meanings: ['silly', 'reassuring', 'person did an error but it ok', 'slightly worried', 'trusting'], mood: 'neutral-good', category: 'Wide Grins', status: 'active' },
+      { id: '46', emoji: 'c;', sound: '*wink* smoll smile', meanings: ['silly smile', 'happy', 'enjoying', 'spreading happiness vibe'], mood: 'neutral-good/good', category: 'Wide Grins', status: 'active' },
+      { id: '47', emoji: 'c;<', sound: 'ewil *wink*', meanings: ['smile', 'silly and ewil', 'smoll confident', 'acting dominant'], mood: 'neutral-good/good', category: 'Evil & Silly', status: 'active' },
+      { id: '48', emoji: 'c;>', sound: '*wink* smoll', meanings: ['y-yes !', 'getting influenced', 'smoll', 'smile', 'chill', 'acceptance', 'care'], mood: 'neutral-good', category: 'Wide Grins', status: 'active' },
+
+      // Sad / Pouts :C & :c
+      { id: '49', emoji: ':C', sound: 'nauur', meanings: ['slightly sad', 'awh', 'understood', 'caring'], mood: 'neutral-good', category: 'Pout & Mad', status: 'active' },
+      { id: '50', emoji: '>:C', sound: 'hmph !', meanings: ['disagreeing', 'slightly mad (joke or not)', 'careful !'], mood: 'neutral-good', category: 'Pout & Mad', status: 'active' },
+      { id: '51', emoji: '<:C', sound: 'oh...', meanings: ['mid sad', 'worried', 'caring', 'here for you'], mood: 'neutral-good', category: 'Pout & Mad', status: 'active' },
+      { id: '52', emoji: ';C', sound: '*sniff*', meanings: ['pityful', 'worried', 'slightly sad (or not)'], mood: 'neutral/neutral-good', category: 'Pout & Mad', status: 'active' },
+      { id: '53', emoji: '>;C', sound: 'grrr', meanings: ['slightly mad/disappointed (jokes or not)'], mood: 'neutral/neutral-good', category: 'Pout & Mad', status: 'active' },
+      { id: '54', emoji: '<;C', sound: 'hmph...', meanings: ['hurt', 'pityful', 'understanding'], mood: 'neutral-bad/neutral', category: 'Pout & Mad', status: 'active' },
+
+      { id: '55', emoji: ':c', sound: ':c', meanings: ['puppy eyes', 'pleawe...', 'awh...'], mood: 'neutral/neutral-good', category: 'Pout & Mad', status: 'active' },
+      { id: '56', emoji: '>:c', sound: 'heyyy', meanings: ['fake mad', 'silly', 'ewil'], mood: 'neutral-good/good', category: 'Evil & Silly', status: 'active' },
+      { id: '57', emoji: '<:c', sound: 'uh oh', meanings: ['worried', 'sorry', 'pityful', 'caring'], mood: 'neutral/neutral-good', category: 'Pout & Mad', status: 'active' },
+      { id: '58', emoji: ';c', sound: '*sniff sniff*', meanings: ['alright', 'I understand', 'smoll', 'obedient', 'slightly sad'], mood: 'neutral (with care)', category: 'Pout & Mad', status: 'active' },
+      { id: '59', emoji: '>;c', sound: 'mad *sniff*', meanings: ['slightly mad (joke or not)', 'silly and ewil', 'smoll'], mood: 'neutral/neutral-good', category: 'Pout & Mad', status: 'active' },
+      { id: '60', emoji: '<;c', sound: 'awh...', meanings: ['slightly sad', 'understanding', 'worried', 'caring', 'sorry'], mood: 'neutral', category: 'Pout & Mad', status: 'active' },
+
+      // Surprise :O & :o
+      { id: '61', emoji: ':O', sound: 'woaah', meanings: ['amazed', 'shocked', 'impressed'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '62', emoji: '>:O', sound: 'WHAA ?', meanings: ['surprised', 'frown ewil', 'HEY !'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '63', emoji: '<:O', sound: 'ahhh ?!', meanings: ['worried', 'shocked', 'ehhh...???', 'confusion', 'wuah !'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '64', emoji: ';O', sound: 'ohhh', meanings: ['I seeee', 'waaa'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '65', emoji: '>;O', sound: '*gasp!*', meanings: ['flustered shock', 'scandalized', 'playful drama'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '66', emoji: '<;O', sound: '*gasping sigh*', meanings: ['phew!', 'relieved shock', 'dramatic sigh'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+
+      { id: '67', emoji: ':o', sound: 'ooh', meanings: ['makes sense', 'question', 'silly', 'curious'], mood: 'neutral/neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '68', emoji: '>:o', sound: 'eh ! ohhh !!', meanings: ['NAH', 'ewil', 'surprised', 'against', 'silly', 'jokingly mad'], mood: 'neutral-good/good', category: 'Surprise & Shock', status: 'active' },
+      { id: '69', emoji: '<:o', sound: 'oh...?', meanings: ['that explains a lot', "I'm so sorry to hear that", 'caring', 'worried (slight)'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '70', emoji: ';o', sound: 'ooh...', meanings: ['deeper understanding', 'gotcha', 'interested'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '71', emoji: '>;o', sound: 'oh !!', meanings: ['surprised', 'finally understood', 'ewil and silly'], mood: 'neutral-good', category: 'Surprise & Shock', status: 'active' },
+      { id: '72', emoji: '<;o', sound: 'ahh...', meanings: ['got it', 'understood', 'sad conversation (similar)'], mood: 'neutral/neutral-good', category: 'Surprise & Shock', status: 'active' },
+
+      // Capital Tongue :P
+      { id: '73', emoji: ':P', sound: 'blep!', meanings: ['cheeky', 'playful tongue out', 'goofy response'], mood: 'good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '74', emoji: '>:P', sound: 'BLEHHH!', meanings: ['super cheeky', 'ewil teasing', 'rebellious laugh'], mood: 'neutral-good/good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '75', emoji: '<:P', sound: 'mff- blep', meanings: ['shy tongue stick out', 'hesitant joke', 'nervous playful'], mood: 'neutral-good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '76', emoji: ';P', sound: '*wink blep*', meanings: ['playful wink', 'flirty tease', 'just kidding!'], mood: 'good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '77', emoji: '>;P', sound: '*ewil wink blep*', meanings: ['mastermind prank', 'gotcha!', 'cocky tease'], mood: 'good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '78', emoji: '<;P', sound: '*soft wink blep*', meanings: ['sweet joke', 'reassuring tease', 'gentle giggle'], mood: 'neutral-good', category: 'Bleps & Tongue', status: 'active' },
+
+      // Lowercase Tongue :p
+      { id: '79', emoji: ':p', sound: 'smoll blep', meanings: ['casual tongue out', 'mild silliness', 'lighthearted'], mood: 'neutral-good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '80', emoji: '>:p', sound: 'heh blep', meanings: ['mischievous smoll tongue', 'goblin energy', 'playful evil'], mood: 'good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '81', emoji: '<:p', sound: 'uhh blep', meanings: ['awkward cute moment', 'oopsie', 'soft silly'], mood: 'neutral-good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '82', emoji: ';p', sound: '*wink p*', meanings: ['subtle wink', 'chill banter', 'easygoing'], mood: 'neutral-good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '83', emoji: '>;p', sound: '*evil wink p*', meanings: ['silly schemer', 'playful threat', 'nyahaha'], mood: 'good', category: 'Bleps & Tongue', status: 'active' },
+      { id: '84', emoji: '<;p', sound: '*shy wink p*', meanings: ['bashful tease', 'sweet smile', 'modest vibe'], mood: 'neutral-good', category: 'Bleps & Tongue', status: 'active' },
+
+      // Classics & Anime
+      { id: '85', emoji: 'B)', sound: '*shades on*', meanings: ['cool', 'confident', 'effortless success', 'boss move'], mood: 'good', category: 'Classics', status: 'active' },
+      { id: '86', emoji: 'xd', sound: 'ehehe', meanings: ['snicker', 'mildly amused', 'silly giggle'], mood: 'good', category: 'Classics', status: 'active' },
+      { id: '87', emoji: '>xd', sound: 'giggle attack', meanings: ['ewil laughing', 'scheme succeeded', 'chaos snicker'], mood: 'good', category: 'Classics', status: 'active' },
+      { id: '88', emoji: '<xd', sound: 'shy laugh', meanings: ['embarrassed giggle', 'cringe but funny', 'wholesome laugh'], mood: 'neutral-good', category: 'Classics', status: 'active' },
+      { id: '89', emoji: 'xD', sound: 'LOL !', meanings: ['laughing out loud', 'bursting laughter', 'super silly'], mood: 'good', category: 'Classics', status: 'active' },
+      { id: '90', emoji: '>xD', sound: 'MUAHAHA', meanings: ['maniacal laughter', 'peak silly evil', 'uncontrollable wheeze'], mood: 'good', category: 'Classics', status: 'active' },
+      { id: '91', emoji: '<xD', sound: 'wheeeze!', meanings: ['dying of laughter', 'submissive wheeze', "can't breathe"], mood: 'good', category: 'Classics', status: 'active' },
+
+      { id: '92', emoji: 'UWU', sound: 'UWU ~!', meanings: ['overwhelmingly cute', 'intense affection', 'majestic anime vibe'], mood: 'good', category: 'Classics', status: 'active' },
+      { id: '93', emoji: 'uwu', sound: 'uwu', meanings: ['soft cute', 'comfy vibe', 'wholesome contentment', 'snuggle energy'], mood: 'neutral-good/good', category: 'Classics', status: 'active' },
+      { id: '94', emoji: 'OWO', sound: 'WHAT IS THIS?!', meanings: ['shocked cute', 'notices something big', 'hyper alert'], mood: 'good', category: 'Classics', status: 'active' },
+      { id: '95', emoji: 'owo', sound: 'owo ?', meanings: ['curious curiosity', 'notices you', 'soft surprise', "what's this?"], mood: 'neutral-good', category: 'Classics', status: 'active' }
+    ];
+
+    // =========================================================================
+    // DEFAULT DATASET: TONE TAGS (/)
+    // =========================================================================
+    const DEFAULT_TONE_TAGS = [
+      { id: 'tt-1', symbol: '/c', aliases: [], meaning: 'calm / calmly (also: copypasta)', vibe: 'neutral-good', category: 'Emotions & Mood' },
+      { id: 'tt-2', symbol: '/nf', aliases: [], meaning: 'not forcing (also: not fake)', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-3', symbol: '/!', aliases: [], meaning: 'excited', vibe: 'good', category: 'Emotions & Mood' },
+      { id: 'tt-4', symbol: '/a', aliases: [], meaning: 'alterous', vibe: 'neutral-good', category: 'Relationships' },
+      { id: 'tt-5', symbol: '/ao', aliases: [], meaning: 'an order', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-6', symbol: '/av', aliases: [], meaning: 'a vent', vibe: 'neutral-bad/neutral', category: 'Emotions & Mood' },
+      { id: 'tt-7', symbol: '/ay', aliases: [], meaning: 'at you', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-8', symbol: '/br', aliases: ['/fx'], meaning: 'bragging (see also: /fx)', vibe: 'neutral-good/good', category: 'Tone & Humor' },
+      { id: 'tt-9', symbol: '/calm', aliases: [], meaning: 'calm / calmly', vibe: 'neutral-good', category: 'Emotions & Mood' },
+      { id: 'tt-10', symbol: '/cb', aliases: [], meaning: 'clickbait', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-11', symbol: '/cel', aliases: [], meaning: 'celebratory', vibe: 'good', category: 'Emotions & Mood' },
+      { id: 'tt-12', symbol: '/co', aliases: ['/cf'], meaning: 'comforting', vibe: 'good', category: 'Emotions & Mood' },
+      { id: 'tt-13', symbol: '/curi', aliases: [], meaning: 'curious / curiously', vibe: 'neutral-good', category: 'Emotions & Mood' },
+      { id: 'tt-14', symbol: '/f', aliases: [], meaning: 'fake', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-15', symbol: '/fam', aliases: [], meaning: 'familial', vibe: 'neutral-good', category: 'Relationships' },
+      { id: 'tt-16', symbol: '/fl', aliases: [], meaning: 'flirting', vibe: 'good', category: 'Relationships' },
+      { id: 'tt-17', symbol: '/fx', aliases: ['/br'], meaning: 'flex (see also: /br)', vibe: 'neutral-good/good', category: 'Tone & Humor' },
+      { id: 'tt-18', symbol: '/g', aliases: ['/gen'], meaning: 'genuine', vibe: 'neutral-good', category: 'Tone & Humor' },
+      { id: 'tt-19', symbol: '/gentle', aliases: [], meaning: 'gentle / gently', vibe: 'neutral-good', category: 'Emotions & Mood' },
+      { id: 'tt-20', symbol: '/gq', aliases: ['/genq'], meaning: 'genuine question', vibe: 'neutral-good', category: 'Tone & Humor' },
+      { id: 'tt-21', symbol: '/gs', aliases: ['/gens'], meaning: 'genuine suggestion', vibe: 'neutral-good', category: 'Tone & Humor' },
+      { id: 'tt-22', symbol: '/hj', aliases: [], meaning: 'half joking', vibe: 'neutral-good', category: 'Tone & Humor' },
+      { id: 'tt-23', symbol: '/hyp', aliases: [], meaning: 'hyperbole', vibe: 'neutral-good', category: 'Tone & Humor' },
+      { id: 'tt-24', symbol: '/info', aliases: [], meaning: 'information or informing', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-25', symbol: '/irre', aliases: [], meaning: 'irrelevant', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-26', symbol: '/j', aliases: [], meaning: 'joke or joking', vibe: 'good', category: 'Tone & Humor' },
+      { id: 'tt-27', symbol: '/jk', aliases: [], meaning: 'just kidding', vibe: 'good', category: 'Tone & Humor' },
+      { id: 'tt-28', symbol: '/jw', aliases: [], meaning: 'just wondering', vibe: 'neutral-good', category: 'Tone & Humor' },
+      { id: 'tt-29', symbol: '/lh', aliases: [], meaning: 'light hearted', vibe: 'neutral-good/good', category: 'Tone & Humor' },
+      { id: 'tt-30', symbol: '/li', aliases: [], meaning: 'literally', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-31', symbol: '/l', aliases: ['/ly', '/lyr'], meaning: 'lyrics', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-32', symbol: '/lu', aliases: [], meaning: 'little upset', vibe: 'neutral-bad/neutral', category: 'Emotions & Mood' },
+      { id: 'tt-33', symbol: '/m', aliases: [], meaning: 'metaphorically / metaphor', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-34', symbol: '/nabr', aliases: [], meaning: 'not a brag', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-35', symbol: '/nfl', aliases: [], meaning: 'not flirting', vibe: 'neutral', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-36', symbol: '/nafx', aliases: [], meaning: 'not a flex', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-37', symbol: '/nao', aliases: [], meaning: 'not an order', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-38', symbol: '/naq', aliases: [], meaning: 'not a question', vibe: 'neutral', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-39', symbol: '/nav', aliases: [], meaning: 'not a vent', vibe: 'neutral', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-40', symbol: '/nay', aliases: [], meaning: 'not at you', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-41', symbol: '/nbh', aliases: [], meaning: 'nobody here', vibe: 'neutral', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-42', symbol: '/nbr', aliases: [], meaning: 'not being rude', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-43', symbol: '/neg', aliases: ['/nc'], meaning: 'negative connotation', vibe: 'neutral-bad', category: 'Context & Meta' },
+      { id: 'tt-44', symbol: '/neu', aliases: [], meaning: 'neutral connotation', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-45', symbol: '/nm', aliases: [], meaning: 'not mad', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-46', symbol: '/nmay', aliases: [], meaning: 'not mad at you', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-47', symbol: '/npa', aliases: [], meaning: 'not passive aggressive', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-48', symbol: '/nsb', aliases: [], meaning: 'not subtweeting', vibe: 'neutral', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-49', symbol: '/nsrs', aliases: [], meaning: 'not serious', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-50', symbol: '/nsx', aliases: ['/nx'], meaning: 'nonsexual or not sexual intent', vibe: 'neutral', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-51', symbol: '/ny', aliases: [], meaning: 'not yelling', vibe: 'neutral-good', category: 'Clarifiers ("Not...")' },
+      { id: 'tt-52', symbol: '/ot', aliases: [], meaning: 'off topic', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-53', symbol: '/p', aliases: [], meaning: 'platonic', vibe: 'neutral-good', category: 'Relationships' },
+      { id: 'tt-54', symbol: '/pa', aliases: [], meaning: 'passive aggressive', vibe: 'neutral-bad', category: 'Tone & Humor' },
+      { id: 'tt-55', symbol: '/para', aliases: [], meaning: 'paraphrase', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-56', symbol: '/pf', aliases: [], meaning: 'playful', vibe: 'good', category: 'Tone & Humor' },
+      { id: 'tt-57', symbol: '/pos', aliases: ['/pc'], meaning: 'positive connotation', vibe: 'good', category: 'Context & Meta' },
+      { id: 'tt-58', symbol: '/q', aliases: [], meaning: 'quote', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-59', symbol: '/qp', aliases: [], meaning: 'queerplatonic', vibe: 'neutral-good', category: 'Relationships' },
+      { id: 'tt-60', symbol: '/r', aliases: [], meaning: 'romantic', vibe: 'good', category: 'Relationships' },
+      { id: 'tt-61', symbol: '/rh', aliases: ['/rt'], meaning: 'rhetorical question', vibe: 'neutral', category: 'Tone & Humor' },
+      { id: 'tt-62', symbol: '/s', aliases: ['/sarc'], meaning: 'sarcastic / sarcastically', vibe: 'neutral', category: 'Tone & Humor' },
+      { id: 'tt-63', symbol: '/sbh', aliases: [], meaning: 'somebody here', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-64', symbol: '/sbtw', aliases: [], meaning: 'subtweeting', vibe: 'neutral-bad/neutral', category: 'Context & Meta' },
+      { id: 'tt-65', symbol: '/srs', aliases: [], meaning: 'serious', vibe: 'neutral', category: 'Tone & Humor' },
+      { id: 'tt-66', symbol: '/st', aliases: ['/state'], meaning: 'statement', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-67', symbol: '/sx', aliases: ['/x'], meaning: 'sexual intent', vibe: 'neutral', category: 'Relationships' },
+      { id: 'tt-68', symbol: '/t', aliases: [], meaning: 'teasing', vibe: 'neutral-good/good', category: 'Tone & Humor' },
+      { id: 'tt-69', symbol: '/tan', aliases: [], meaning: 'tangent', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-70', symbol: '/th', aliases: [], meaning: 'threat', vibe: 'neutral-bad', category: 'Tone & Humor' },
+      { id: 'tt-71', symbol: '/tic', aliases: [], meaning: 'tic (unintentional due to being a tic)', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-72', symbol: '/ts', aliases: [], meaning: 'to self', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-73', symbol: '/u', aliases: [], meaning: 'upset', vibe: 'neutral-bad', category: 'Emotions & Mood' },
+      { id: 'tt-74', symbol: '/unin', aliases: [], meaning: 'unintentional', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-75', symbol: '/unre', aliases: [], meaning: 'unrelated', vibe: 'neutral', category: 'Context & Meta' },
+      { id: 'tt-76', symbol: '/vu', aliases: [], meaning: 'very upset', vibe: 'neutral-bad', category: 'Emotions & Mood' },
+      { id: 'tt-77', symbol: '/w', aliases: [], meaning: 'warm / warmth', vibe: 'good', category: 'Emotions & Mood' }
+    ];
+
+    // =========================================================================
+    // CONSTANTS & STORAGE HELPERS
+    // =========================================================================
+    const EMOTICON_CATEGORIES = [
+      'All',
+      "Aren't Used Anymore",
+      'Evil & Silly',
+      'Winks',
+      'Pout & Mad',
+      'Cat / Cute',
+      'Surprise & Shock',
+      'Bleps & Tongue',
+      'Smiles',
+      'Big Smiles',
+      'Wide Grins',
+      'Classics'
+    ];
+
+    const TONE_TAG_CATEGORIES = [
+      'All',
+      'Favorites',
+      'Tone & Humor',
+      'Clarifiers ("Not...")',
+      'Emotions & Mood',
+      'Relationships',
+      'Context & Meta'
+    ];
+
+    const VIBE_OPTIONS = [
+      'good',
+      'neutral-good/good',
+      'neutral-good',
+      'neutral (with care)',
+      'neutral',
+      'neutral-bad/neutral',
+      'neutral-bad'
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return JSON.parse(JSON.stringify(fallback));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function loadArray(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback.slice();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback.slice();
+      } catch (e) {
+        return fallback.slice();
+      }
+    }
+
+    const state = {
+      darkMode: localStorage.getItem('lindic_theme') !== 'light',
+      activeTab: 'emoticons', // 'emoticons' | 'tonetags' | 'favorites' | 'decoder'
+      emoticons: loadJSON('lindic_custom_dict', DEFAULT_EMOTICONS),
+      toneTags: loadJSON('lindic_tone_tags', DEFAULT_TONE_TAGS),
+      favEmoticons: loadArray('lindic_favorites', []),
+      favToneTags: loadArray('lindic_fav_tonetags_v1', []),
+
+      emSearch: '',
+      emCategory: 'All',
+      emVibe: 'All',
+      emCaseSensitive: false,
+
+      ttSearch: '',
+      ttCategory: 'All',
+
+      decoderText: "heya >:3 didn't mean to scare you /nf /c <:3 it's all good ;) :d vs :D",
+
+      modalOpen: false,
+      modalType: 'emoticon', // 'emoticon' | 'tonetag'
+      editingId: null,
+
+      confirmDialog: null, // { title, message, onConfirm }
+
+      toastText: null,
+      toastTimer: null
+    };
+
+    function saveAll() {
+      try {
+        localStorage.setItem('lindic_custom_dict', JSON.stringify(state.emoticons));
+        localStorage.setItem('lindic_tone_tags', JSON.stringify(state.toneTags));
+        localStorage.setItem('lindic_favorites', JSON.stringify(state.favEmoticons));
+        localStorage.setItem('lindic_fav_tonetags_v1', JSON.stringify(state.favToneTags));
+        localStorage.setItem('lindic_theme', state.darkMode ? 'dark' : 'light');
+      } catch (e) {
+        console.error('Storage error', e);
+      }
+    }
+
+    function applyTheme() {
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function showToast(msg) {
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      state.toastText = msg;
+      renderToastOnly();
+      state.toastTimer = setTimeout(() => {
+        state.toastText = null;
+        renderToastOnly();
+      }, 2400);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+      showToast(`Copied "${text}" to clipboard!`);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        // Ignore clipboard errors in restricted frames
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getVibeBadgeClass(vibe) {
+      if (!vibe) return 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/80 dark:text-sky-300 dark:border-sky-800';
+      if (vibe.includes('good') && !vibe.includes('neutral-good')) {
+        return 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800';
+      }
+      if (vibe.includes('neutral-good')) {
+        return 'bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-950/80 dark:text-teal-300 dark:border-teal-800';
+      }
+      if (vibe.includes('neutral-bad')) {
+        return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800';
+      }
+      if (vibe.includes('bad')) {
+        return 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800';
+      }
+      return 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/80 dark:text-sky-300 dark:border-sky-800';
+    }
+
+    function getTtCategoryClass(cat) {
+      if (cat.includes('Clarifiers')) return 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800';
+      if (cat.includes('Emotions')) return 'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-800';
+      if (cat.includes('Tone')) return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800';
+      if (cat.includes('Relationships')) return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800';
+      return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+    }
+
+    // =========================================================================
+    // FILTERING & DECODING LOGIC
+    // =========================================================================
+    function getFilteredEmoticons() {
+      const qRaw = state.emSearch.trim();
+      const q = state.emCaseSensitive ? qRaw : qRaw.toLowerCase();
+
+      return state.emoticons.filter(item => {
+        if (state.activeTab === 'favorites' && !state.favEmoticons.includes(item.id)) return false;
+
+        if (state.emCategory === "Aren't Used Anymore") {
+          if (item.status !== 'unused' && item.category !== "Aren't Used Anymore") return false;
+        } else if (state.emCategory === 'Winks') {
+          if (!item.emoji.includes(';') && !item.sound.toLowerCase().includes('wink')) return false;
+        } else if (state.emCategory !== 'All' && item.category !== state.emCategory) {
+          return false;
+        }
+
+        if (state.emVibe !== 'All' && !item.mood.includes(state.emVibe)) {
+          return false;
+        }
+
+        if (!q) return true;
+
+        const meaningsJoined = Array.isArray(item.meanings) ? item.meanings.join(', ') : String(item.meaning || '');
+
+        if (state.emCaseSensitive) {
+          return (
+            item.emoji.includes(q) ||
+            item.sound.includes(q) ||
+            meaningsJoined.includes(q) ||
+            item.mood.includes(q)
+          );
+        } else {
+          return (
+            item.emoji.toLowerCase().includes(q) ||
+            item.sound.toLowerCase().includes(q) ||
+            meaningsJoined.toLowerCase().includes(q) ||
+            item.mood.toLowerCase().includes(q)
+          );
+        }
+      });
+    }
+
+    function getFilteredToneTags() {
+      const q = state.ttSearch.trim().toLowerCase();
+      const qNoSlash = q.startsWith('/') ? q.slice(1) : q;
+
+      return state.toneTags.filter(item => {
+        if (state.ttCategory === 'Favorites' && !state.favToneTags.includes(item.id)) return false;
+        if (state.ttCategory !== 'All' && state.ttCategory !== 'Favorites' && item.category !== state.ttCategory) {
+          return false;
+        }
+        if (!q) return true;
+
+        const symMatch = item.symbol.toLowerCase().includes(q) || item.symbol.slice(1).toLowerCase().includes(qNoSlash);
+        const aliasMatch = (item.aliases || []).some(a => a.toLowerCase().includes(q) || a.slice(1).toLowerCase().includes(qNoSlash));
+        const meaningMatch = item.meaning.toLowerCase().includes(q);
+        const catMatch = item.category.toLowerCase().includes(q);
+        return symMatch || aliasMatch || meaningMatch || catMatch;
+      });
+    }
+
+    function decodeMessage(text) {
+      if (!text) return { tokens: [], matchedItems: [] };
+
+      const emMap = new Map();
+      state.emoticons.forEach(item => {
+        emMap.set(item.emoji, item);
+      });
+
+      const ttMap = new Map();
+      state.toneTags.forEach(item => {
+        ttMap.set(item.symbol.toLowerCase(), item);
+        (item.aliases || []).forEach(al => {
+          if (!ttMap.has(al.toLowerCase())) {
+            ttMap.set(al.toLowerCase(), item);
+          }
+        });
+      });
+
+      const patterns = [];
+      emMap.forEach((_, sym) => {
+        patterns.push({
+          len: sym.length,
+          regexStr: sym.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')
+        });
+      });
+      ttMap.forEach((_, tag) => {
+        const esc = tag.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+        patterns.push({
+          len: tag.length + 1,
+          regexStr: `(?:^|\\s)${esc}(?=$|\\s|[.,!?;:)\\]])`
+        });
+      });
+
+      patterns.sort((a, b) => b.len - a.len);
+      if (patterns.length === 0) {
+        return { tokens: [{ type: 'text', value: text }], matchedItems: [] };
+      }
+
+      const masterRegex = new RegExp(`(${patterns.map(p => p.regexStr).join('|')})`, 'g');
+      const tokens = [];
+      const matchedItems = [];
+      const seenIds = new Set();
+
+      let lastIndex = 0;
+      let match;
+      while ((match = masterRegex.exec(text)) !== null) {
+        let fullMatch = match[0];
+        let matchStart = match.index;
+
+        // If regex matched a leading whitespace boundary, preserve it as plain text
+        if (fullMatch.startsWith(' ') || fullMatch.startsWith('\t') || fullMatch.startsWith('\n')) {
+          const leadingSpace = fullMatch[0];
+          if (matchStart > lastIndex) {
+            tokens.push({ type: 'text', value: text.slice(lastIndex, matchStart) });
+          }
+          tokens.push({ type: 'text', value: leadingSpace });
+          fullMatch = fullMatch.slice(1);
+          matchStart += 1;
+        } else if (matchStart > lastIndex) {
+          tokens.push({ type: 'text', value: text.slice(lastIndex, matchStart) });
+        }
+
+        const emHit = emMap.get(fullMatch);
+        const ttHit = ttMap.get(fullMatch.toLowerCase());
+
+        if (emHit) {
+          tokens.push({ type: 'emoticon', value: fullMatch, item: emHit });
+          if (!seenIds.has(emHit.id)) {
+            seenIds.add(emHit.id);
+            matchedItems.push({ kind: 'emoticon', item: emHit, matchedText: fullMatch });
+          }
+        } else if (ttHit) {
+          tokens.push({ type: 'tonetag', value: fullMatch, item: ttHit });
+          if (!seenIds.has(ttHit.id)) {
+            seenIds.add(ttHit.id);
+            matchedItems.push({ kind: 'tonetag', item: ttHit, matchedText: fullMatch });
+          }
+        } else {
+          tokens.push({ type: 'text', value: fullMatch });
+        }
+
+        lastIndex = match.index + match[0].length;
+      }
+
+      if (lastIndex < text.length) {
+        tokens.push({ type: 'text', value: text.slice(lastIndex) });
+      }
+
+      return { tokens, matchedItems };
+    }
+
+    // =========================================================================
+    // HTML RENDERING
+    // =========================================================================
+    function renderHeader() {
+      return `
+        <header class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+          <div>
+            <div class="flex items-center space-x-3 mb-1">
+              <span class="px-3 py-1 bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300 font-mono-emoticon font-bold text-lg rounded-full shadow-sm border border-pink-200 dark:border-pink-800">
+                ( ˘ ³˘)♥
+              </span>
+              <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Lin<span class="text-pink-500">Dic</span>
+              </h1>
+            </div>
+            <p class="text-xs sm:text-sm font-bold tracking-widest text-pink-600 dark:text-pink-400 uppercase mt-1">
+              HEWA, NICE TO MEET YOU AGAIN
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="btn-toggle-theme"
+              class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition border border-slate-300/60 dark:border-slate-700"
+              title="${state.darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}"
+            >
+              ${state.darkMode
+                ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>'
+                : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>'
+              }
+            </button>
+
+            <button
+              id="btn-open-add"
+              class="inline-flex items-center space-x-2 bg-pink-500 hover:bg-pink-600 text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition text-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+              <span>+ Add Entry</span>
+            </button>
+
+            <button
+              id="btn-reset-defaults"
+              class="inline-flex items-center space-x-1.5 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 transition text-sm"
+            >
+              <span>Reset Defaults</span>
+            </button>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderNavTabs() {
+      return `
+        <nav class="flex flex-wrap items-center gap-2 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <button
+            data-tab="emoticons"
+            class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition ${
+              state.activeTab === 'emoticons'
+                ? 'bg-slate-900 text-white dark:bg-pink-600 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+            }"
+          >
+            <span>Emoticons & Kaomojis</span>
+            <span class="px-2 py-0.5 text-xs rounded-full ${
+              state.activeTab === 'emoticons'
+                ? 'bg-white/20 text-white'
+                : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+            }">${state.emoticons.length}</span>
+          </button>
+
+          <button
+            data-tab="tonetags"
+            class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition ${
+              state.activeTab === 'tonetags'
+                ? 'bg-slate-900 text-white dark:bg-indigo-600 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+            }"
+          >
+            <span>Tone Tags (/)</span>
+            <span class="px-2 py-0.5 text-xs rounded-full ${
+              state.activeTab === 'tonetags'
+                ? 'bg-white/20 text-white'
+                : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+            }">${state.toneTags.length}</span>
+          </button>
+
+          <button
+            data-tab="favorites"
+            class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition ${
+              state.activeTab === 'favorites'
+                ? 'bg-slate-900 text-white dark:bg-amber-600 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+            }"
+          >
+            <span>Favorites</span>
+            <span class="px-2 py-0.5 text-xs rounded-full ${
+              state.activeTab === 'favorites'
+                ? 'bg-white/20 text-white'
+                : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+            }">${state.favEmoticons.length + state.favToneTags.length}</span>
+          </button>
+
+          <button
+            data-tab="decoder"
+            class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition ${
+              state.activeTab === 'decoder'
+                ? 'bg-slate-900 text-white dark:bg-emerald-600 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+            }"
+          >
+            <span>Live Message Decoder</span>
+          </button>
+        </nav>
+      `;
+    }
+
+    function renderEmoticonsTab() {
+      const filtered = getFilteredEmoticons();
+      const hasActiveFilters = state.emSearch || state.emCategory !== 'All' || state.emVibe !== 'All' || state.emCaseSensitive;
+
+      return `
+        <section>
+          <!-- Search & Filter Panel -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 mb-6 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <!-- Search Input -->
+              <div class="md:col-span-6 relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <input
+                  id="em-search-input"
+                  type="text"
+                  value="${escapeHTML(state.emSearch)}"
+                  placeholder="Search symbol (:d, :D, UWU), mood (blep), meaning, or vibe..."
+                  class="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-pink-500/30 focus:border-pink-500 text-sm transition"
+                />
+                ${state.emSearch ? `
+                  <button id="btn-clear-em-search" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    ✕
+                  </button>
+                ` : ''}
+              </div>
+
+              <!-- Vibe Filter -->
+              <div class="md:col-span-4">
+                <select
+                  id="em-vibe-select"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500/30 focus:border-pink-500 text-sm transition"
+                >
+                  <option value="All" ${state.emVibe === 'All' ? 'selected' : ''}>Filter by Vibe: All</option>
+                  ${VIBE_OPTIONS.map(v => `<option value="${escapeHTML(v)}" ${state.emVibe === v ? 'selected' : ''}>${escapeHTML(v)}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Case-Sensitive Toggle -->
+              <div class="md:col-span-2">
+                <button
+                  id="btn-toggle-case"
+                  class="w-full h-full px-3 py-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center space-x-1.5 ${
+                    state.emCaseSensitive
+                      ? 'bg-pink-500 text-white border-pink-500 shadow-sm'
+                      : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }"
+                  title="Toggle case sensitivity (e.g. :d vs :D, uwu vs UWU)"
+                >
+                  <span class="font-mono-emoticon">Aa</span>
+                  <span>Exact Case: ${state.emCaseSensitive ? 'ON' : 'OFF'}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div>
+              <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                Categories
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${EMOTICON_CATEGORIES.map(cat => {
+                  const isSelected = state.emCategory === cat;
+                  return `
+                    <button
+                      data-em-cat="${escapeHTML(cat)}"
+                      class="em-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                        isSelected
+                          ? 'bg-pink-500 text-white shadow-sm'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }"
+                    >
+                      ${escapeHTML(cat)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Count & Reset Filters -->
+          <div class="flex items-center justify-between mb-4 px-1">
+            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">
+              Showing <strong class="text-slate-900 dark:text-white">${filtered.length}</strong> of ${state.emoticons.length} emoticons
+            </span>
+            ${hasActiveFilters ? `
+              <button id="btn-reset-em-filters" class="text-xs text-pink-600 dark:text-pink-400 hover:underline font-semibold">
+                Clear all filters
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Cards Grid -->
+          ${filtered.length > 0 ? `
+            <div id="emoticons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              ${filtered.map(item => renderEmoticonCard(item)).join('')}
+            </div>
+          ` : `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center max-w-lg mx-auto my-8">
+              <div class="text-3xl font-mono-emoticon font-bold text-slate-400 mb-3">( ::c )</div>
+              <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200">No emoticons found</h3>
+              <p class="text-slate-500 dark:text-slate-400 text-sm mt-1 mb-4">
+                No emoticons match your active search or category filter.
+              </p>
+              <button id="btn-reset-em-filters-empty" class="px-4 py-2 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-sm font-semibold transition">
+                Reset Filters
+              </button>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderEmoticonCard(item) {
+      const isFav = state.favEmoticons.includes(item.id);
+      const meaningsList = Array.isArray(item.meanings) ? item.meanings : [String(item.meaning || '')];
+      const isArchived = item.status === 'unused' || item.category === "Aren't Used Anymore";
+      return `
+        <article class="bg-white dark:bg-slate-900 rounded-2xl border ${isArchived ? 'border-amber-300/60 dark:border-amber-800/60' : 'border-slate-200/80 dark:border-slate-800'} p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+          <div>
+            <!-- Top Row: Symbol & Actions -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <button
+                data-copy="${escapeHTML(item.emoji)}"
+                class="copy-btn cursor-pointer font-mono-emoticon text-2xl font-bold bg-slate-100 dark:bg-slate-800 hover:bg-pink-500 dark:hover:bg-pink-600 text-slate-900 dark:text-white hover:text-white px-3.5 py-2 rounded-xl transition border border-slate-200/70 dark:border-slate-700 shadow-inner"
+                title="Click to copy ${escapeHTML(item.emoji)}"
+              >
+                ${escapeHTML(item.emoji)}
+              </button>
+
+              <div class="flex items-center space-x-1 shrink-0">
+                <button
+                  data-edit-em="${escapeHTML(item.id)}"
+                  class="edit-em-btn p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                  title="Edit entry"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+
+                <button
+                  data-del-em="${escapeHTML(item.id)}"
+                  class="del-em-btn p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                  title="Delete entry"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+
+                <button
+                  data-fav-em="${escapeHTML(item.id)}"
+                  class="fav-em-btn p-1.5 rounded-lg transition ${
+                    isFav
+                      ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/40'
+                      : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'
+                  }"
+                  title="${isFav ? 'Unfavorite' : 'Favorite'}"
+                >
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mood / Sound Pill & Archived Tag -->
+            <div class="flex flex-wrap items-center gap-1.5 mb-3">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/70 dark:border-purple-800/70">
+                "${escapeHTML(item.sound)}"
+              </span>
+              ${isArchived ? `
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800">
+                  Archived
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- Meanings -->
+            <div class="mb-4">
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                Meanings
+              </div>
+              <div class="flex flex-wrap gap-1.5 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800">
+                ${meaningsList.map(m => `
+                  <span class="text-xs leading-snug text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 px-2 py-1 rounded-lg border border-slate-200/70 dark:border-slate-700/70">
+                    ${escapeHTML(m)}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer: Mood & Copy -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold border ${getVibeBadgeClass(item.mood)}">
+              ${escapeHTML(item.mood)}
+            </span>
+
+            <button
+              data-copy="${escapeHTML(item.emoji)}"
+              class="copy-btn text-slate-400 hover:text-pink-500 dark:hover:text-pink-400 font-semibold transition flex items-center space-x-1"
+            >
+              <span>Copy</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderToneTagsTab() {
+      const filtered = getFilteredToneTags();
+      const hasActiveFilters = state.ttSearch || state.ttCategory !== 'All';
+
+      return `
+        <section>
+          <!-- Search & Categories -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 mb-6 space-y-4">
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </div>
+              <input
+                id="tt-search-input"
+                type="text"
+                value="${escapeHTML(state.ttSearch)}"
+                placeholder="Search tone tag (/c, /nf, /srs, /j) or meaning (calm, not forcing, joking)..."
+                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm transition"
+              />
+              ${state.ttSearch ? `
+                <button id="btn-clear-tt-search" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                  ✕
+                </button>
+              ` : ''}
+            </div>
+
+            <div>
+              <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                Categories
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${TONE_TAG_CATEGORIES.map(cat => {
+                  const isSelected = state.ttCategory === cat;
+                  const label = cat === 'Favorites' ? `Favorites (${state.favToneTags.length})` : cat;
+                  return `
+                    <button
+                      data-tt-cat="${escapeHTML(cat)}"
+                      class="tt-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                        isSelected
+                          ? 'bg-indigo-500 text-white shadow-sm'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }"
+                    >
+                      ${escapeHTML(label)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Count & Reset -->
+          <div class="flex items-center justify-between mb-4 px-1">
+            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">
+              Showing <strong class="text-slate-900 dark:text-white">${filtered.length}</strong> of ${state.toneTags.length} tone tags
+            </span>
+            ${hasActiveFilters ? `
+              <button id="btn-reset-tt-filters" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">
+                Clear filters
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Grid -->
+          ${filtered.length > 0 ? `
+            <div id="tonetags-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              ${filtered.map(item => renderToneTagCard(item)).join('')}
+            </div>
+          ` : `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center max-w-lg mx-auto my-8">
+              <div class="text-3xl font-mono-emoticon font-bold text-indigo-500 mb-3">/?</div>
+              <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200">No tone tags found</h3>
+              <p class="text-slate-500 dark:text-slate-400 text-sm mt-1 mb-4">
+                No tone tags match your search or category filter.
+              </p>
+              <button id="btn-reset-tt-filters-empty" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-sm font-semibold transition">
+                Reset Filters
+              </button>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderToneTagCard(item) {
+      const isFav = state.favToneTags.includes(item.id);
+      return `
+        <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  data-copy="${escapeHTML(item.symbol)}"
+                  class="copy-btn cursor-pointer font-mono-emoticon text-xl font-bold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-500 text-indigo-700 dark:text-indigo-300 hover:text-white px-3.5 py-1.5 rounded-xl transition border border-indigo-200/70 dark:border-indigo-800/70 shadow-inner"
+                  title="Click to copy ${escapeHTML(item.symbol)}"
+                >
+                  ${escapeHTML(item.symbol)}
+                </button>
+                ${(item.aliases || []).map(al => `
+                  <button
+                    data-copy="${escapeHTML(al)}"
+                    class="copy-btn font-mono-emoticon text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500 text-slate-600 dark:text-slate-300 hover:text-white px-2 py-1 rounded-lg border border-slate-200/60 dark:border-slate-700 transition"
+                    title="Copy alias ${escapeHTML(al)}"
+                  >
+                    ${escapeHTML(al)}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex items-center space-x-1 shrink-0">
+                <button
+                  data-edit-tt="${escapeHTML(item.id)}"
+                  class="edit-tt-btn p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                  title="Edit tone tag"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+
+                <button
+                  data-del-tt="${escapeHTML(item.id)}"
+                  class="del-tt-btn p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                  title="Delete tone tag"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+
+                <button
+                  data-fav-tt="${escapeHTML(item.id)}"
+                  class="fav-tt-btn p-1.5 rounded-lg transition ${
+                    isFav
+                      ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/40'
+                      : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'
+                  }"
+                  title="${isFav ? 'Unfavorite' : 'Favorite'}"
+                >
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                Meaning
+              </div>
+              <p class="text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800">
+                ${escapeHTML(item.meaning)}
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium border truncate ${getTtCategoryClass(item.category)}">
+              ${escapeHTML(item.category)}
+            </span>
+
+            <button
+              data-copy="${escapeHTML(item.symbol)}"
+              class="copy-btn text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 font-semibold transition flex items-center space-x-1 shrink-0"
+            >
+              <span>Copy</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFavoritesTab() {
+      const favEmList = state.emoticons.filter(e => state.favEmoticons.includes(e.id));
+      const favTtList = state.toneTags.filter(t => state.favToneTags.includes(t.id));
+      const total = favEmList.length + favTtList.length;
+
+      return `
+        <section class="space-y-8">
+          ${total === 0 ? `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center max-w-lg mx-auto my-8">
+              <div class="text-3xl font-mono-emoticon font-bold text-amber-500 mb-3">★</div>
+              <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200">No favorites yet</h3>
+              <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                Click the star icon on any emoticon or tone tag to pin it here for quick access.
+              </p>
+            </div>
+          ` : ''}
+
+          ${favEmList.length > 0 ? `
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white mb-3 flex items-center space-x-2">
+                <span>Favorite Emoticons & Kaomojis</span>
+                <span class="px-2 py-0.5 text-xs rounded-full bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300">${favEmList.length}</span>
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                ${favEmList.map(item => renderEmoticonCard(item)).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${favTtList.length > 0 ? `
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white mb-3 flex items-center space-x-2">
+                <span>Favorite Tone Tags (/)</span>
+                <span class="px-2 py-0.5 text-xs rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${favTtList.length}</span>
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                ${favTtList.map(item => renderToneTagCard(item)).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderDecoderTab() {
+      const { tokens, matchedItems } = decodeMessage(state.decoderText);
+
+      const inlineHTML = tokens.map(tok => {
+        if (tok.type === 'text') {
+          return `<span>${escapeHTML(tok.value)}</span>`;
+        }
+        if (tok.type === 'emoticon') {
+          const mSummary = Array.isArray(tok.item.meanings) ? tok.item.meanings.join(', ') : String(tok.item.meaning || '');
+          const tip = `${tok.item.emoji} ("${tok.item.sound}") — ${mSummary} [${tok.item.mood}]`;
+          return `<span class="inline-block font-mono-emoticon font-bold bg-pink-500/25 text-pink-300 border border-pink-400/50 px-2 py-0.5 rounded-lg mx-0.5 cursor-help" title="${escapeHTML(tip)}">${escapeHTML(tok.value)}</span>`;
+        }
+        const tip = `${tok.item.symbol} — ${tok.item.meaning} (${tok.item.category})`;
+        return `<span class="inline-block font-mono-emoticon font-bold bg-indigo-500/25 text-indigo-300 border border-indigo-400/50 px-2 py-0.5 rounded-lg mx-0.5 cursor-help" title="${escapeHTML(tip)}">${escapeHTML(tok.value)}</span>`;
+      }).join('');
+
+      const breakdownHTML = matchedItems.length > 0
+        ? matchedItems.map(entry => {
+            if (entry.kind === 'emoticon') {
+              const it = entry.item;
+              const mList = Array.isArray(it.meanings) ? it.meanings : [String(it.meaning || '')];
+              return `
+                <div class="bg-slate-50 dark:bg-slate-800/80 rounded-xl p-4 border border-pink-200/70 dark:border-pink-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono-emoticon font-bold text-lg px-2.5 py-0.5 rounded-lg bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-400/30">
+                        ${escapeHTML(it.emoji)}
+                      </span>
+                      <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300">
+                        "${escapeHTML(it.sound)}"
+                      </span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${getVibeBadgeClass(it.mood)}">
+                        ${escapeHTML(it.mood)}
+                      </span>
+                    </div>
+                    <p class="text-sm text-slate-700 dark:text-slate-300 pt-1">
+                      ${escapeHTML(mList.join(' • '))}
+                    </p>
+                  </div>
+                </div>
+              `;
+            } else {
+              const it = entry.item;
+              return `
+                <div class="bg-slate-50 dark:bg-slate-800/80 rounded-xl p-4 border border-indigo-200/70 dark:border-indigo-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono-emoticon font-bold text-base px-2.5 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30">
+                        ${escapeHTML(it.symbol)}
+                      </span>
+                      ${(it.aliases || []).length > 0 ? `<span class="text-xs text-slate-400 font-mono-emoticon">(${escapeHTML(it.aliases.join(', '))})</span>` : ''}
+                      <span class="text-[11px] font-medium px-2 py-0.5 rounded-md border ${getTtCategoryClass(it.category)}">
+                        ${escapeHTML(it.category)}
+                      </span>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-200 pt-1">
+                      ${escapeHTML(it.meaning)}
+                    </p>
+                  </div>
+                </div>
+              `;
+            }
+          }).join('')
+        : `<p class="text-sm text-slate-500 dark:text-slate-400 italic">No recognized emoticons or tone tags found in the text above yet.</p>`;
+
+      return `
+        <section class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-1">
+                Live Message Decoder
+              </h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">
+                Paste or type any chat message below to highlight every recognized <span class="text-pink-500 font-semibold">emoticon</span> and <span class="text-indigo-500 font-semibold">/tone tag</span> with hover tooltips and a full breakdown.
+              </p>
+            </div>
+
+            <div>
+              <label for="decoder-textarea" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                Message Input
+              </label>
+              <textarea
+                id="decoder-textarea"
+                rows="3"
+                class="w-full p-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium transition"
+              >${escapeHTML(state.decoderText)}</textarea>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                  Highlighted Preview (Hover for Tooltip)
+                </span>
+                <div class="flex items-center space-x-3 text-xs">
+                  <span class="flex items-center space-x-1.5 text-pink-400 font-medium">
+                    <span class="w-2.5 h-2.5 rounded bg-pink-500/40 border border-pink-400"></span>
+                    <span>Emoticon</span>
+                  </span>
+                  <span class="flex items-center space-x-1.5 text-indigo-400 font-medium">
+                    <span class="w-2.5 h-2.5 rounded bg-indigo-500/40 border border-indigo-400"></span>
+                    <span>Tone Tag</span>
+                  </span>
+                </div>
+              </div>
+              <div id="decoder-preview-box" class="p-5 bg-slate-900 dark:bg-slate-950 text-slate-100 rounded-2xl min-h-[90px] leading-relaxed text-base border border-slate-800 break-words">
+                ${inlineHTML}
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
+                Detected Tokens Breakdown (<span id="decoder-match-count">${matchedItems.length}</span>)
+              </div>
+              <div id="decoder-breakdown-list" class="space-y-2.5">
+                ${breakdownHTML}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderEntryModal() {
+      if (!state.modalOpen) return '';
+
+      const isEdit = Boolean(state.editingId);
+      const isEm = state.modalType === 'emoticon';
+
+      let item = null;
+      if (isEdit) {
+        item = isEm
+          ? state.emoticons.find(e => e.id === state.editingId)
+          : state.toneTags.find(t => t.id === state.editingId);
+      }
+
+      const defaultType = isEm ? 'emoticon' : 'tonetag';
+      const existingMeanings = item
+        ? (Array.isArray(item.meanings) ? item.meanings.join(', ') : String(item.meaning || ''))
+        : '';
+
+      return `
+        <div id="entry-modal-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+                ${isEdit ? (isEm ? 'Edit Emoticon' : 'Edit Tone Tag') : 'Add New Entry'}
+              </h3>
+              <button id="btn-close-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">✕</button>
+            </div>
+
+            ${!isEdit ? `
+              <div class="grid grid-cols-2 gap-2 mb-4 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                <button
+                  type="button"
+                  data-modal-switch="emoticon"
+                  class="modal-type-btn py-1.5 rounded-lg text-xs font-bold transition ${
+                    defaultType === 'emoticon'
+                      ? 'bg-pink-500 text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }"
+                >
+                  Emoticon / Kaomoji
+                </button>
+                <button
+                  type="button"
+                  data-modal-switch="tonetag"
+                  class="modal-type-btn py-1.5 rounded-lg text-xs font-bold transition ${
+                    defaultType === 'tonetag'
+                      ? 'bg-indigo-500 text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }"
+                >
+                  Tone Tag (/)
+                </button>
+              </div>
+            ` : ''}
+
+            <form id="entry-modal-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
+                  ${isEm ? 'Symbol (e.g. >:) or :3)' : 'Tone Tag (e.g. /nf or /c)'}
+                </label>
+                <input
+                  name="symbol"
+                  type="text"
+                  required
+                  value="${item ? escapeHTML(isEm ? item.emoji : item.symbol) : (isEm ? '' : '/')}"
+                  placeholder="${isEm ? 'e.g. >:3' : 'e.g. /nf'}"
+                  class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono-emoticon text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-pink-500/30"
+                />
+              </div>
+
+              ${isEm ? `
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
+                    Sound / Mood Text (e.g. "hehe ! ~")
+                  </label>
+                  <input
+                    name="mood"
+                    type="text"
+                    required
+                    value="${item ? escapeHTML(item.sound) : ''}"
+                    placeholder="e.g. hehe ! ~"
+                    class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-pink-500/30"
+                  />
+                </div>
+              ` : `
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
+                    Aliases (optional, comma-separated)
+                  </label>
+                  <input
+                    name="aliases"
+                    type="text"
+                    value="${item && item.aliases ? escapeHTML(item.aliases.join(', ')) : ''}"
+                    placeholder="e.g. /gen, /genuine"
+                    class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono-emoticon text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  />
+                </div>
+              `}
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
+                  ${isEm ? 'Meanings (comma-separated)' : 'Meaning'}
+                </label>
+                <textarea
+                  name="meaning"
+                  rows="2"
+                  required
+                  placeholder="${isEm ? 'e.g. very silly and ewil, confident' : 'e.g. not forcing (also: not fake)'}"
+                  class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-pink-500/30"
+                >${escapeHTML(existingMeanings)}</textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
+                    Category
+                  </label>
+                  <select
+                    name="category"
+                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none"
+                  >
+                    ${(isEm
+                      ? EMOTICON_CATEGORIES.filter(c => c !== 'All')
+                      : TONE_TAG_CATEGORIES.filter(c => c !== 'All' && c !== 'Favorites')
+                    ).map(cat => `
+                      <option value="${escapeHTML(cat)}" ${item && item.category === cat ? 'selected' : ''}>
+                        ${escapeHTML(cat)}
+                      </option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
+                    Mood / Vibe Scale
+                  </label>
+                  <select
+                    name="vibe"
+                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none"
+                  >
+                    ${VIBE_OPTIONS.map(v => `
+                      <option value="${escapeHTML(v)}" ${(item ? item.mood === v : v === 'neutral-good') ? 'selected' : ''}>
+                        ${escapeHTML(v)}
+                      </option>
+                    `).join('')}
+                  </select>
+                </div>
+              </div>
+
+              ${isEm ? `
+                <label class="flex items-center space-x-2.5 pt-1 cursor-pointer select-none">
+                  <input
+                    name="archived"
+                    type="checkbox"
+                    ${item && (item.status === 'unused' || item.category === "Aren't Used Anymore") ? 'checked' : ''}
+                    class="w-4 h-4 rounded border-slate-300 text-pink-500 focus:ring-pink-500"
+                  />
+                  <span class="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Mark as Archived / Aren't used anymore
+                  </span>
+                </label>
+              ` : ''}
+
+              <div class="pt-3 flex justify-end space-x-2 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  id="btn-cancel-modal"
+                  class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  class="px-4 py-2 ${isEm ? 'bg-pink-500 hover:bg-pink-600' : 'bg-indigo-500 hover:bg-indigo-600'} text-white rounded-xl text-sm font-semibold shadow-sm transition"
+                >
+                  ${isEdit ? 'Save Changes' : 'Create Entry'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConfirmDialog() {
+      if (!state.confirmDialog) return '';
+      const { title, message } = state.confirmDialog;
+      return `
+        <div id="confirm-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-6">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">${escapeHTML(title)}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">${escapeHTML(message)}</p>
+            <div class="flex justify-end space-x-2">
+              <button id="btn-confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                Cancel
+              </button>
+              <button id="btn-confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm">
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderToastOnly() {
+      const el = document.getElementById('toast-container');
+      if (!el) return;
+      if (!state.toastText) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = `
+        <div class="fixed bottom-6 right-6 bg-slate-900 dark:bg-pink-600 text-white px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-2.5 text-sm font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 dark:bg-white"></span>
+          <span>${escapeHTML(state.toastText)}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // FULL RENDER & EVENT BINDING
+    // =========================================================================
+    function render() {
+      try {
+        applyTheme();
+        const root = document.getElementById('app');
+        if (!root) return;
+
+        let bodyContent = '';
+        if (state.activeTab === 'emoticons') {
+          bodyContent = renderEmoticonsTab();
+        } else if (state.activeTab === 'tonetags') {
+          bodyContent = renderToneTagsTab();
+        } else if (state.activeTab === 'favorites') {
+          bodyContent = renderFavoritesTab();
+        } else {
+          bodyContent = renderDecoderTab();
+        }
+
+        root.innerHTML = `
+          ${renderHeader()}
+          ${renderNavTabs()}
+          <main>${bodyContent}</main>
+          ${renderEntryModal()}
+          ${renderConfirmDialog()}
+        `;
+
+        renderToastOnly();
+        bindEvents();
+      } catch (err) {
+        console.error('Render error:', err);
+        const root = document.getElementById('app');
+        if (root) {
+          root.innerHTML = `
+            <div class="p-6 rounded-2xl bg-rose-950/60 border border-rose-800 text-rose-200 max-w-xl mx-auto my-12">
+              <h2 class="text-lg font-bold mb-1">LinDic Rendering Error</h2>
+              <p class="text-sm font-mono-emoticon">${escapeHTML(err.message || String(err))}</p>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function bindEvents() {
+      // Theme Toggle
+      const themeBtn = document.getElementById('btn-toggle-theme');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          saveAll();
+          render();
+        });
+      }
+
+      // Open Add Entry Modal
+      const addBtn = document.getElementById('btn-open-add');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => {
+          state.modalOpen = true;
+          state.editingId = null;
+          state.modalType = state.activeTab === 'tonetags' ? 'tonetag' : 'emoticon';
+          render();
+        });
+      }
+
+      // Reset Defaults Button
+      const resetBtn = document.getElementById('btn-reset-defaults');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.confirmDialog = {
+            title: 'Reset to Default Dictionary?',
+            message: 'This will restore all 95 default emoticons and all 77 default tone tags, overwriting custom edits.',
+            onConfirm: () => {
+              state.emoticons = JSON.parse(JSON.stringify(DEFAULT_EMOTICONS));
+              state.toneTags = JSON.parse(JSON.stringify(DEFAULT_TONE_TAGS));
+              saveAll();
+              state.confirmDialog = null;
+              render();
+              showToast('Restored all default emoticons & tone tags!');
+            }
+          };
+          render();
+        });
+      }
+
+      // Navigation Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.getAttribute('data-tab');
+          render();
+        });
+      });
+
+      // Emoticons Search (preserve focus & cursor position)
+      const emSearchInput = document.getElementById('em-search-input');
+      if (emSearchInput) {
+        emSearchInput.addEventListener('input', (e) => {
+          const pos = e.target.selectionStart;
+          state.emSearch = e.target.value;
+          render();
+          const nextInput = document.getElementById('em-search-input');
+          if (nextInput) {
+            nextInput.focus();
+            if (typeof pos === 'number') nextInput.setSelectionRange(pos, pos);
+          }
+        });
+      }
+
+      const clearEmSearchBtn = document.getElementById('btn-clear-em-search');
+      if (clearEmSearchBtn) {
+        clearEmSearchBtn.addEventListener('click', () => {
+          state.emSearch = '';
+          render();
+        });
+      }
+
+      const emVibeSelect = document.getElementById('em-vibe-select');
+      if (emVibeSelect) {
+        emVibeSelect.addEventListener('change', (e) => {
+          state.emVibe = e.target.value;
+          render();
+        });
+      }
+
+      const caseToggleBtn = document.getElementById('btn-toggle-case');
+      if (caseToggleBtn) {
+        caseToggleBtn.addEventListener('click', () => {
+          state.emCaseSensitive = !state.emCaseSensitive;
+          render();
+        });
+      }
+
+      document.querySelectorAll('.em-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.emCategory = btn.getAttribute('data-em-cat');
+          render();
+        });
+      });
+
+      ['btn-reset-em-filters', 'btn-reset-em-filters-empty'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', () => {
+            state.emSearch = '';
+            state.emCategory = 'All';
+            state.emVibe = 'All';
+            state.emCaseSensitive = false;
+            render();
+          });
+        }
+      });
+
+      // Tone Tags Search (preserve focus & cursor position)
+      const ttSearchInput = document.getElementById('tt-search-input');
+      if (ttSearchInput) {
+        ttSearchInput.addEventListener('input', (e) => {
+          const pos = e.target.selectionStart;
+          state.ttSearch = e.target.value;
+          render();
+          const nextInput = document.getElementById('tt-search-input');
+          if (nextInput) {
+            nextInput.focus();
+            if (typeof pos === 'number') nextInput.setSelectionRange(pos, pos);
+          }
+        });
+      }
+
+      const clearTtSearchBtn = document.getElementById('btn-clear-tt-search');
+      if (clearTtSearchBtn) {
+        clearTtSearchBtn.addEventListener('click', () => {
+          state.ttSearch = '';
+          render();
+        });
+      }
+
+      document.querySelectorAll('.tt-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ttCategory = btn.getAttribute('data-tt-cat');
+          render();
+        });
+      });
+
+      ['btn-reset-tt-filters', 'btn-reset-tt-filters-empty'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', () => {
+            state.ttSearch = '';
+            state.ttCategory = 'All';
+            render();
+          });
+        }
+      });
+
+      // Copy Buttons
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          copyText(btn.getAttribute('data-copy'));
+        });
+      });
+
+      // Favorite Emoticons
+      document.querySelectorAll('.fav-em-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-fav-em');
+          const idx = state.favEmoticons.indexOf(id);
+          if (idx >= 0) {
+            state.favEmoticons.splice(idx, 1);
+            showToast('Removed from favorites');
+          } else {
+            state.favEmoticons.push(id);
+            showToast('Added to favorites!');
+          }
+          saveAll();
+          render();
+        });
+      });
+
+      // Favorite Tone Tags
+      document.querySelectorAll('.fav-tt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-fav-tt');
+          const idx = state.favToneTags.indexOf(id);
+          if (idx >= 0) {
+            state.favToneTags.splice(idx, 1);
+            showToast('Removed tone tag from favorites');
+          } else {
+            state.favToneTags.push(id);
+            showToast('Tone tag favorited!');
+          }
+          saveAll();
+          render();
+        });
+      });
+
+      // Edit Emoticon
+      document.querySelectorAll('.edit-em-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.modalOpen = true;
+          state.modalType = 'emoticon';
+          state.editingId = btn.getAttribute('data-edit-em');
+          render();
+        });
+      });
+
+      // Delete Emoticon
+      document.querySelectorAll('.del-em-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-em');
+          const target = state.emoticons.find(e => e.id === id);
+          state.confirmDialog = {
+            title: `Delete "${target ? target.emoji : 'emoticon'}"?`,
+            message: 'Are you sure you want to delete this emoticon entry from your dictionary?',
+            onConfirm: () => {
+              state.emoticons = state.emoticons.filter(e => e.id !== id);
+              state.favEmoticons = state.favEmoticons.filter(fid => fid !== id);
+              saveAll();
+              state.confirmDialog = null;
+              render();
+              showToast('Emoticon deleted');
+            }
+          };
+          render();
+        });
+      });
+
+      // Edit Tone Tag
+      document.querySelectorAll('.edit-tt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.modalOpen = true;
+          state.modalType = 'tonetag';
+          state.editingId = btn.getAttribute('data-edit-tt');
+          render();
+        });
+      });
+
+      // Delete Tone Tag
+      document.querySelectorAll('.del-tt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-tt');
+          const target = state.toneTags.find(t => t.id === id);
+          state.confirmDialog = {
+            title: `Delete "${target ? target.symbol : 'tone tag'}"?`,
+            message: 'Are you sure you want to delete this tone tag from your dictionary?',
+            onConfirm: () => {
+              state.toneTags = state.toneTags.filter(t => t.id !== id);
+              state.favToneTags = state.favToneTags.filter(fid => fid !== id);
+              saveAll();
+              state.confirmDialog = null;
+              render();
+              showToast('Tone tag deleted');
+            }
+          };
+          render();
+        });
+      });
+
+      // Live Decoder Input
+      const decoderTextarea = document.getElementById('decoder-textarea');
+      if (decoderTextarea) {
+        decoderTextarea.addEventListener('input', (e) => {
+          state.decoderText = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const nextArea = document.getElementById('decoder-textarea');
+          if (nextArea) {
+            nextArea.focus();
+            if (typeof pos === 'number') nextArea.setSelectionRange(pos, pos);
+          }
+        });
+      }
+
+      // Modal Events
+      const closeModalBtn = document.getElementById('btn-close-modal');
+      const cancelModalBtn = document.getElementById('btn-cancel-modal');
+      if (closeModalBtn) closeModalBtn.addEventListener('click', () => { state.modalOpen = false; render(); });
+      if (cancelModalBtn) cancelModalBtn.addEventListener('click', () => { state.modalOpen = false; render(); });
+
+      document.querySelectorAll('.modal-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.modalType = btn.getAttribute('data-modal-switch');
+          render();
+        });
+      });
+
+      const entryForm = document.getElementById('entry-modal-form');
+      if (entryForm) {
+        entryForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(entryForm);
+          const symbolRaw = (fd.get('symbol') || '').trim();
+          const meaningRaw = (fd.get('meaning') || '').trim();
+          const categoryRaw = fd.get('category') || 'Smiles';
+          const vibeRaw = fd.get('vibe') || 'neutral-good';
+
+          if (!symbolRaw || !meaningRaw) return;
+
+          if (state.modalType === 'emoticon') {
+            const soundRaw = (fd.get('mood') || '').trim() || 'custom';
+            const isArchived = fd.get('archived') === 'on';
+            const meaningsArr = meaningRaw.split(',').map(s => s.trim()).filter(Boolean);
+            const finalMeanings = meaningsArr.length ? meaningsArr : ['custom meaning'];
+
+            if (state.editingId) {
+              state.emoticons = state.emoticons.map(item =>
+                item.id === state.editingId
+                  ? {
+                      ...item,
+                      emoji: symbolRaw,
+                      sound: soundRaw,
+                      meanings: finalMeanings,
+                      category: isArchived ? "Aren't Used Anymore" : categoryRaw,
+                      mood: vibeRaw,
+                      status: isArchived ? 'unused' : 'active'
+                    }
+                  : item
+              );
+              showToast('Emoticon updated!');
+            } else {
+              state.emoticons.unshift({
+                id: String(Date.now()),
+                emoji: symbolRaw,
+                sound: soundRaw,
+                meanings: finalMeanings,
+                category: isArchived ? "Aren't Used Anymore" : categoryRaw,
+                mood: vibeRaw,
+                status: isArchived ? 'unused' : 'active'
+              });
+              showToast('New emoticon added!');
+            }
+          } else {
+            const formattedTag = symbolRaw.startsWith('/') ? symbolRaw : '/' + symbolRaw;
+            const aliasesRaw = (fd.get('aliases') || '').trim();
+            const aliasesArr = aliasesRaw
+              ? aliasesRaw.split(',').map(s => s.trim()).filter(Boolean).map(s => s.startsWith('/') ? s : '/' + s)
+              : [];
+
+            if (state.editingId) {
+              state.toneTags = state.toneTags.map(item =>
+                item.id === state.editingId
+                  ? { ...item, symbol: formattedTag, aliases: aliasesArr, meaning: meaningRaw, category: categoryRaw, vibe: vibeRaw }
+                  : item
+              );
+              showToast('Tone tag updated!');
+            } else {
+              state.toneTags.unshift({
+                id: 'tt-' + Date.now(),
+                symbol: formattedTag,
+                aliases: aliasesArr,
+                meaning: meaningRaw,
+                category: categoryRaw,
+                vibe: vibeRaw
+              });
+              showToast('New tone tag added!');
+            }
+          }
+
+          saveAll();
+          state.modalOpen = false;
+          state.editingId = null;
+          render();
+        });
+      }
+
+      // Confirm Dialog Events
+      const confirmCancel = document.getElementById('btn-confirm-cancel');
+      const confirmOk = document.getElementById('btn-confirm-ok');
+      if (confirmCancel) {
+        confirmCancel.addEventListener('click', () => {
+          state.confirmDialog = null;
+          render();
+        });
+      }
+      if (confirmOk && state.confirmDialog) {
+        confirmOk.addEventListener('click', () => {
+          state.confirmDialog.onConfirm();
+        });
+      }
+    }
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
